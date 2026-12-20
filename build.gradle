@@ -1,0 +1,7 @@
+// Sitara REA engine pack — standalone project (moves to the public
+// sitara-rea-pack repo; kept here until that repo exists).
+// Builds an APK whose dex + java resources are repackaged by
+// scripts/make-pack.py into engine.jar for DexClassLoader.
+plugins {
+    id 'com.android.application' version '8.11.1' apply false
+}

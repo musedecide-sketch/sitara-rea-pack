@@ -1,0 +1,85 @@
+// REA engine pack module. Research verdict (2026-12-20):
+//  - jadx-core + jadx-dex-input 1.5.6, apktool-lib 3.0.3 (decode-only,
+//    desktop aapt2 binaries stripped by make-pack.py, android-framework.jar kept)
+//  - apktool's JitPack smali / antlr / junit excluded; Google smali 3.0.9 instead
+//  - guava forced to the Android flavor 33.6.0-android
+//  - shrink on, obfuscate off; API 26+ gate enforced by the host app
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.sitara.rea'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.sitara.rea.pack'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        multiDexEnabled true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true          // shrink
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+
+    packaging {
+        resources {
+            // jadx discovers its dex-input plugin via ServiceLoader; the
+            // services file MUST survive into the APK (make-pack.py asserts).
+            merges += ['META-INF/services/**']
+            excludes += [
+                'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC',
+                'META-INF/INDEX.LIST', 'META-INF/DEPENDENCIES',
+            ]
+        }
+    }
+
+    lint { abortOnError false }
+}
+
+dependencies {
+    // Host interface: compile-time only, never packaged (host class identity).
+    compileOnly project(':host-api')
+
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    implementation 'io.github.skylot:jadx-core:1.5.6'
+    implementation 'io.github.skylot:jadx-dex-input:1.5.6'
+
+    implementation('org.apktool:apktool-lib:3.0.3') {
+        // JitPack smali fork -> replaced by Google smali below.
+        exclude group: 'com.github.google.smali'
+        exclude group: 'com.github.iBotPeaches.smali'
+        exclude group: 'org.smali'
+        // ANTLR only needed for smali assembly (rebuild); pack is decode-only.
+        exclude group: 'org.antlr'
+        exclude group: 'junit'
+        exclude group: 'org.junit'
+        exclude group: 'org.junit.jupiter'
+    }
+    implementation 'com.android.tools.smali:smali-baksmali:3.0.9'
+    implementation 'com.android.tools.smali:smali-dexlib2:3.0.9'
+}
+
+configurations.all {
+    resolutionStrategy {
+        force 'com.google.guava:guava:33.6.0-android'
+        force 'com.android.tools.smali:smali-baksmali:3.0.9'
+        force 'com.android.tools.smali:smali-dexlib2:3.0.9'
+        force 'com.android.tools.smali:smali-util:3.0.9'
+    }
+}

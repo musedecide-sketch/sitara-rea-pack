@@ -1,0 +1,9 @@
+// Copy of the host app's ReaEngine interface. Engine compiles against it
+// compileOnly so the class is NOT in the pack dex — at runtime the host
+// app's class (parent classloader) is the single shared identity.
+// Keep byte-identical with the app copy; make-pack.py asserts absence.
+plugins { id 'java-library' }
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}

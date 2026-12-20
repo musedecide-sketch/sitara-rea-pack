@@ -1,0 +1,8 @@
+.gradle/
+build/
+engine/build/
+host-api/build/
+dist/
+local.properties
+*.iml
+.idea/

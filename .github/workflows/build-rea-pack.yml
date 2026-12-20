@@ -1,0 +1,77 @@
+name: Build REA Engine Pack
+
+# Public pack repo: tag releases host rea-engine-pack.zip +
+# rea-pack-manifest.json; the Sitara app fetches the manifest via
+# releases/latest/download/rea-pack-manifest.json.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Pack version (e.g. 1.0.0)'
+        required: false
+        default: '1.0.0'
+  push:
+    tags: ['rea-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Resolve version/tag
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/rea-v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            VERSION="${TAG#rea-v}"
+          else
+            VERSION="${{ inputs.version }}"
+            TAG="rea-v${VERSION}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Pack ${VERSION} (${TAG})"
+
+      - name: Build engine APK (dex source for the pack)
+        run: ./gradlew :engine:assembleRelease --stacktrace
+
+      - name: Repackage into pack zip + manifest
+        run: |
+          APK=$(ls engine/build/outputs/apk/release/*.apk | head -1)
+          echo "Engine APK: $APK"
+          python3 scripts/make-pack.py \
+            --apk "$APK" \
+            --version "${{ steps.ver.outputs.version }}" \
+            --tag "${{ steps.ver.outputs.tag }}" \
+            --out dist
+
+      - name: Upload pack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rea-engine-pack-${{ steps.ver.outputs.version }}
+          path: |
+            dist/rea-engine-pack.zip
+            dist/rea-pack-manifest.json
+            dist/engine.jar
+
+      # Only tag builds publish a release.
+      - name: Publish release assets
+        if: startsWith(github.ref, 'refs/tags/rea-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Sitara REA Engine Pack ${{ steps.ver.outputs.version }}
+          files: |
+            dist/rea-engine-pack.zip
+            dist/rea-pack-manifest.json

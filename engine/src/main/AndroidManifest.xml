@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal manifest: this APK is never installed. Only its dex and java
+     resources are repackaged into engine.jar (see scripts/make-pack.py). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Sitara REA Engine Pack" />
+</manifest>
