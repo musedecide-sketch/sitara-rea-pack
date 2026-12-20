@@ -73,6 +73,7 @@ dependencies {
     }
     implementation 'com.android.tools.smali:smali-baksmali:3.0.9'
     implementation 'com.android.tools.smali:smali-dexlib2:3.0.9'
+    implementation 'com.android.tools.smali:smali-util:3.0.9'
 }
 
 configurations.all {
