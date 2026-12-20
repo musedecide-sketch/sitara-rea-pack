@@ -23,7 +23,7 @@ import jadx.api.JadxArgs;
 import jadx.api.JadxDecompiler;
 import jadx.api.JavaClass;
 
-import com.android.tools.smali.baksmali.Baksmali;
+import com.android.tools.smali.baksmali.Adaptors.ClassDefinition;
 import com.android.tools.smali.baksmali.BaksmaliOptions;
 import com.android.tools.smali.baksmali.formatter.BaksmaliWriter;
 import com.android.tools.smali.dexlib2.DexFileFactory;
@@ -196,7 +196,7 @@ public class EngineImpl implements ReaEngine {
                     if (descriptor.equals(classDef.getType())) {
                         StringWriter sw = new StringWriter();
                         BaksmaliWriter writer = new BaksmaliWriter(new BufferedWriter(sw));
-                        Baksmali.disassembleClass(classDef, writer, new BaksmaliOptions());
+                        new ClassDefinition(new BaksmaliOptions(), classDef).writeTo(writer);
                         writer.flush();
                         return cap(sw.toString(), MAX_CODE_CHARS);
                     }
