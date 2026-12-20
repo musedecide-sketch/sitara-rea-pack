@@ -29,3 +29,7 @@
 -dontwarn sun.**
 -dontwarn com.sun.**
 -dontwarn org.jf.**
+
+-dontwarn javax.imageio.**
+-dontwarn org.jetbrains.annotations.**
+-dontwarn com.android.tools.smali.smali.**
