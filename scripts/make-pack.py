@@ -43,7 +43,7 @@ EXCLUDE_SUFFIXES = (".SF", ".DSA", ".RSA", ".EC")
 
 def is_aapt2(name: str) -> bool:
     lower = name.lower()
-    return "aapt2" in lower or lower.startswith("prebuilt/")
+    return "aapt2" in lower  # keep prebuilt/android-framework.jar
 
 
 def keep_entry(name: str) -> bool:
